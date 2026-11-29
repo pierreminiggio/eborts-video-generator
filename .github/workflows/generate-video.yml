@@ -4,15 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       video_url:
-        description: "URL of the original video part (projet-2.mp4)"
-        required: true
+        description: "URL of the original video part (projet-2.mp4). Not needed for v4"
+        required: false
         type: string
+        default: ""
       music_url:
         description: "URL of the music (eborts.mp3)"
         required: true
         type: string
       version:
-        description: "Version(s) to generate (both = v1 + v2, all = v1 + v2 + v3)"
+        description: "Version(s) to generate (v4 = full video, only the music is needed; both = v1 + v2; all = v1 to v4)"
         required: true
         type: choice
         default: both
@@ -20,6 +21,7 @@ on:
           - v1
           - v2
           - v3
+          - v4
           - both
           - all
       retention_days:
@@ -50,18 +52,23 @@ jobs:
         env:
           VIDEO_URL: ${{ inputs.video_url }}
           MUSIC_URL: ${{ inputs.music_url }}
+          VERSION: ${{ inputs.version }}
         run: |
           mkdir -p inputs
-          curl -fL --retry 3 -o inputs/projet-2.mp4 "$VIDEO_URL"
           curl -fL --retry 3 -o inputs/eborts.mp3 "$MUSIC_URL"
-          ffprobe -v error -show_entries format=duration -of csv=p=0 inputs/projet-2.mp4
           ffprobe -v error -show_entries format=duration -of csv=p=0 inputs/eborts.mp3
+          if [ -n "$VIDEO_URL" ]; then
+            curl -fL --retry 3 -o inputs/projet-2.mp4 "$VIDEO_URL"
+            ffprobe -v error -show_entries format=duration -of csv=p=0 inputs/projet-2.mp4
+          elif [ "$VERSION" != "v4" ]; then
+            echo "video_url is required for version $VERSION (only v4 works without it)"; exit 1
+          fi
 
-      - name: Prepare (last frame of the video + audio analysis)
+      - name: Prepare (cut-outs, last frame of the video, audio analysis)
         run: |
-          ffmpeg -v error -y -sseof -0.2 -i inputs/projet-2.mp4 -frames:v 1 last.png
+          [ -f inputs/projet-2.mp4 ] && ffmpeg -v error -y -sseof -0.2 -i inputs/projet-2.mp4 -frames:v 1 last.png || true
           ffmpeg -v error -y -i inputs/eborts.mp3 -ac 1 -ar 22050 a.wav
-          cd proj && python3 analyze_audio.py > /dev/null
+          cd proj && python3 make_sprite.py > /dev/null && python3 make_intro_cutouts.py > /dev/null && python3 analyze_audio.py > /dev/null
 
       - name: Render
         env:
@@ -72,6 +79,7 @@ jobs:
           if [ "$VERSION" = "v1" ] || [ "$VERSION" = "both" ] || [ "$VERSION" = "all" ]; then bash ./proj/runall.sh; fi
           if [ "$VERSION" = "v2" ] || [ "$VERSION" = "both" ] || [ "$VERSION" = "all" ]; then bash ./proj/runall_v2.sh; fi
           if [ "$VERSION" = "v3" ] || [ "$VERSION" = "all" ]; then bash ./proj/runall_v3.sh; fi
+          if [ "$VERSION" = "v4" ] || [ "$VERSION" = "all" ]; then bash ./proj/runall_v4.sh; fi
           ls -la clip_final*.mp4
 
       - name: Upload videos

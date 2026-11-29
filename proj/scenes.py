@@ -339,7 +339,8 @@ def env_e7(cv, t, hero, riv, k):
     draw_finish(cv, t, 'front')
 
 # =============================================================== P1 : galaxy dive
-_last = cv2.resize(cv2.imread(os.path.join(HERE, '..', 'last.png')), (W, H), interpolation=cv2.INTER_AREA)
+_last_raw = cv2.imread(os.path.join(HERE, '..', 'last.png'))   # v1-v3 only; v4 replaces sc._last with the galaxies still
+_last = cv2.resize(_last_raw, (W, H), interpolation=cv2.INTER_AREA) if _last_raw is not None else np.zeros((H, W, 3), np.uint8)
 GAL_C = (0.479 * 1326 / 1456 * W * 1.0 + 55 / 1456 * W * 0 + 0, 0)  # placeholder (overridden below)
 GAL_X, GAL_Y = (55 + 0.479 * 1326) / 1456 * W, 0.507 * H
 _g = np.random.RandomState(91); _n = 1700

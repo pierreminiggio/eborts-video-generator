@@ -4,5 +4,12 @@ inputs/
 a.wav
 *.mp4
 *.mp3
-proj/*.png
+proj/prev_*.png
+proj/hero_prev.png
+proj/eye.png
+proj/sheet*.png
+proj/v[0-9]*.png
+proj/*.jpg
+proj/audio_report.txt
+proj/*log*.txt
 clip_final*.mp4
