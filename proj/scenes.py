@@ -10,6 +10,7 @@ for _i in range(1, NF + 1):
     _t = _i / FPS
     _dist[_i] = _dist[_i - 1] + kf(_t, SPEED) / FPS * (0.85 + 0.3 * aud('rms', _t, 2))
 DIST_OFF = [0.0]   # v2: scenery offset for cutaway shots
+GATES_OFF = [False]   # v3: disable the built-in beat gates of the wormhole (v3 draws its own obstacles)
 def DIST(t): return float(np.interp(t * FPS, np.arange(NF + 1), _dist)) + DIST_OFF[0]
 def SPD(t): return kf(t, SPEED)
 
@@ -258,6 +259,7 @@ def env_e5(cv, t, hero, riv, k):
         tg = T(b) + BAR * 0.0
         ax = HX + (tg - t) * 1900 * 0.9
         if -300 < ax < W + 400: gates.append((ax, b))
+    if GATES_OFF[0]: gates = []
     for ax, b in gates: ring_gate(cv, ax, 390, 130, 290, hue(100 + b * 17), 6, 'back')
     draw_actors(cv, t, hero, riv)
     for ax, b in gates: ring_gate(cv, ax, 390, 130, 290, hue(100 + b * 17), 6, 'front')
