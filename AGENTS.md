@@ -37,5 +37,6 @@ Layout (project root = this folder)
     ORIG=/path/projet-2.mp4 MUSIC=/path/eborts.mp3 ./runall_v2.sh   # v2 (~8 min extra if v1 chunks exist)
 
 ## Conventions
+- Shell scripts are always invoked with `bash script.sh` (zip delivery and git may not keep the executable bit).
 - Keep v1 code paths working so both videos can be compared; new behaviour goes in new files/options.
 - Times are in bars: T(bar) = 0.06 + bar * 1.846 s. Race starts bar 60, finish bar 162.

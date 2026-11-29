@@ -67,8 +67,8 @@ jobs:
         run: |
           export ORIG="$GITHUB_WORKSPACE/inputs/projet-2.mp4"
           export MUSIC="$GITHUB_WORKSPACE/inputs/eborts.mp3"
-          if [ "$VERSION" = "v1" ] || [ "$VERSION" = "both" ]; then ./proj/runall.sh; fi
-          if [ "$VERSION" = "v2" ] || [ "$VERSION" = "both" ]; then ./proj/runall_v2.sh; fi
+          if [ "$VERSION" = "v1" ] || [ "$VERSION" = "both" ]; then bash ./proj/runall.sh; fi
+          if [ "$VERSION" = "v2" ] || [ "$VERSION" = "both" ]; then bash ./proj/runall_v2.sh; fi
           ls -la clip_final*.mp4
 
       - name: Upload videos
