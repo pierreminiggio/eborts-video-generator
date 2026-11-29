@@ -1,0 +1,8 @@
+__pycache__/
+proj/out/
+inputs/
+a.wav
+*.mp4
+*.mp3
+proj/*.png
+clip_final*.mp4

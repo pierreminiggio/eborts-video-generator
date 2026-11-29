@@ -1,0 +1,80 @@
+name: Generate music video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "URL of the original video part (projet-2.mp4)"
+        required: true
+        type: string
+      music_url:
+        description: "URL of the music (eborts.mp3)"
+        required: true
+        type: string
+      version:
+        description: "Version(s) of the video to generate"
+        required: true
+        type: choice
+        default: both
+        options:
+          - v1
+          - v2
+          - both
+      retention_days:
+        description: "Days the generated videos stay downloadable"
+        required: false
+        type: number
+        default: 7
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download inputs
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+          MUSIC_URL: ${{ inputs.music_url }}
+        run: |
+          mkdir -p inputs
+          curl -fL --retry 3 -o inputs/projet-2.mp4 "$VIDEO_URL"
+          curl -fL --retry 3 -o inputs/eborts.mp3 "$MUSIC_URL"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 inputs/projet-2.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 inputs/eborts.mp3
+
+      - name: Prepare (last frame of the video + audio analysis)
+        run: |
+          ffmpeg -v error -y -sseof -0.2 -i inputs/projet-2.mp4 -frames:v 1 last.png
+          ffmpeg -v error -y -i inputs/eborts.mp3 -ac 1 -ar 22050 a.wav
+          cd proj && python3 analyze_audio.py > /dev/null
+
+      - name: Render
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          export ORIG="$GITHUB_WORKSPACE/inputs/projet-2.mp4"
+          export MUSIC="$GITHUB_WORKSPACE/inputs/eborts.mp3"
+          if [ "$VERSION" = "v1" ] || [ "$VERSION" = "both" ]; then ./proj/runall.sh; fi
+          if [ "$VERSION" = "v2" ] || [ "$VERSION" = "both" ]; then ./proj/runall_v2.sh; fi
+          ls -la clip_final*.mp4
+
+      - name: Upload videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-video-${{ inputs.version }}
+          path: clip_final*.mp4
+          retention-days: ${{ inputs.retention_days }}
+          compression-level: 0

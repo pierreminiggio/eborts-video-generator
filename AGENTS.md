@@ -1,7 +1,7 @@
 # AGENTS.md - rules for working on this project
 
 ## Delivery rule (mandatory, every change)
-Every time the project is modified, the delivery MUST contain:
+Every time the project is modified, the delivery MUST contain (paths relative to the project root, i.e. the folder that holds AGENTS.md, without any wrapping folder):
 1. A zip with all edited/created files, each at its correct path relative to the project root (this folder), even if only one file changed (documentation included), so it can be unzipped straight over the project.
 2. A list of `rm` commands for files that must be deleted because of the change (write "none" if nothing to delete).
 3. This AGENTS.md is updated when the rules or the project structure change.
@@ -22,6 +22,12 @@ Layout (project root = this folder)
 - proj/render_v2.py : VERSION 2 (multi-shot race: hero / leader / duel / wide / close, gap radar HUD, off-screen markers). Outside the race (bars < 60 and >= 162) it calls render.py
 - proj/runall.sh : renders + assembles v1  -> ../clip_final.mp4
 - proj/runall_v2.sh : renders + assembles v2 -> ../clip_final_v2.mp4 (intro and outro chunks shared with v1)
+
+## GitHub Action
+- .github/workflows/generate-video.yml : manual workflow ("Run workflow"). Inputs: video_url (projet-2.mp4), music_url (eborts.mp3), version (v1 / v2 / both), retention_days.
+  Steps: download inputs -> extract last.png from the video -> regenerate audio_feat.npz from the music -> proj/runall.sh and/or proj/runall_v2.sh -> upload clip_final.mp4 / clip_final_v2.mp4 as an artifact.
+- requirements.txt : Python dependencies (ffmpeg is installed by the workflow). .gitignore ignores renders and inputs.
+- The timeline (bars, GAPS, scenes) is tuned for the original song and video; other inputs will render but won't be in sync.
 
 ## Commands
     cd proj
