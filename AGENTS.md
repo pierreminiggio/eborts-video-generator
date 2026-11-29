@@ -1,0 +1,35 @@
+# AGENTS.md - rules for working on this project
+
+## Delivery rule (mandatory, every change)
+Every time the project is modified, the delivery MUST contain:
+1. A zip with all edited/created files, each at its correct path relative to the project root (this folder), even if only one file changed (documentation included), so it can be unzipped straight over the project.
+2. A list of `rm` commands for files that must be deleted because of the change (write "none" if nothing to delete).
+3. This AGENTS.md is updated when the rules or the project structure change.
+
+## Project
+Music video "space race" (song: eborts.mp3, 130 BPM, 351 s). Python (numpy, opencv-python, Pillow) + ffmpeg.
+Every animation is a stateless function of time t. Internal render 1280x720, upscaled to 1920x1080 by ffmpeg.
+
+Layout (project root = this folder)
+- assets/ : source images used by the code (flying_character.png, 2_Jardin/2.png)
+- last.png : final frame of the original part (projet-2.mp4)
+- proj/analyze_audio.py, audio_feat.npz : beat grid + bass/mid/high/rms per frame
+- proj/make_sprite.py, hero.png : hero cut-out
+- proj/core.py : sync helpers, camera, neon drawing, sprites, textures, bloom/post
+- proj/things.py : hero, rivals (Krag, Zorp, Jelly, Bug), flames, planets, asteroids
+- proj/scenes.py : race timeline (GAPS = rivals' distance to the hero), all environments/scenes (DIST_OFF = scenery offset used by v2 cutaways)
+- proj/render.py : VERSION 1 frame dispatcher (single camera per section) + chunk renderer
+- proj/render_v2.py : VERSION 2 (multi-shot race: hero / leader / duel / wide / close, gap radar HUD, off-screen markers). Outside the race (bars < 60 and >= 162) it calls render.py
+- proj/runall.sh : renders + assembles v1  -> ../clip_final.mp4
+- proj/runall_v2.sh : renders + assembles v2 -> ../clip_final_v2.mp4 (intro and outro chunks shared with v1)
+
+## Commands
+    cd proj
+    python3 render.py sheet test.png 100 150 230          # v1 preview frames at those seconds
+    python3 render_v2.py sheet test2.png 100 150 230      # v2 preview frames
+    ORIG=/path/projet-2.mp4 MUSIC=/path/eborts.mp3 ./runall.sh      # v1 (~12 min on 1 CPU)
+    ORIG=/path/projet-2.mp4 MUSIC=/path/eborts.mp3 ./runall_v2.sh   # v2 (~8 min extra if v1 chunks exist)
+
+## Conventions
+- Keep v1 code paths working so both videos can be compared; new behaviour goes in new files/options.
+- Times are in bars: T(bar) = 0.06 + bar * 1.846 s. Race starts bar 60, finish bar 162.

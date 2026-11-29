@@ -9,7 +9,8 @@ _dist = np.zeros(NF + 1)
 for _i in range(1, NF + 1):
     _t = _i / FPS
     _dist[_i] = _dist[_i - 1] + kf(_t, SPEED) / FPS * (0.85 + 0.3 * aud('rms', _t, 2))
-def DIST(t): return float(np.interp(t * FPS, np.arange(NF + 1), _dist))
+DIST_OFF = [0.0]   # v2: scenery offset for cutaway shots
+def DIST(t): return float(np.interp(t * FPS, np.arange(NF + 1), _dist)) + DIST_OFF[0]
 def SPD(t): return kf(t, SPEED)
 
 # ------------------------------------------------------------------ race model
